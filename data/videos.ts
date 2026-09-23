@@ -36,6 +36,17 @@ export const VIDEOS: SiteVideo[] = [
     chapterSlug: "chemical-reactions-and-equations",
   },
   {
+    id: "nMb3Kqii5ds",
+    kind: "lecture",
+    title:
+      "Solutions Class 12 Chemistry | Molarity, Molality & Concentration Terms | CBSE 2027",
+    description:
+      "Solutions Class 12 Chemistry Chapter 1 (Part 1) — what a solution is, solute & solvent, types of solutions, and every concentration term: mass percentage, mass by volume, ppm, mole fraction, molarity and molality, with NCERT numericals.",
+    uploadDate: "2026-09-22",
+    classId: "12",
+    chapterSlug: "solutions",
+  },
+  {
     id: "28YeFu9vyUI",
     kind: "short",
     title: "How does a chemical reaction occur?",
