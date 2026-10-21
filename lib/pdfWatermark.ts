@@ -9,32 +9,23 @@ import {
   type PDFPage,
 } from "pdf-lib";
 
-// Tunables — kept in sync with watermark_pdf.py. All sizes are ratios of the
-// page width so the same constants look right on A4, US Letter, and the
+// Tunables — kept in sync with scripts/stamp-local.mjs. Sized as a ratio of
+// the page width so the same constant looks right on A4, US Letter, and the
 // oversized school-scanned PDFs (some are ~1150pt wide, ~2x A4).
-const CORNER_LOGO_WIDTH_RATIO = 0.105;  // ~10.5% of page width
-const CORNER_MARGIN_RATIO = 0.018;      // ~1.8% of page width
-const WATERMARK_WIDTH_RATIO = 0.72;     // fraction of page width
+const WATERMARK_WIDTH_RATIO = 0.68;     // fraction of page width
 const MULTIPLY_GS_KEY = "GsMult";
 
 // Module-scoped cache: image bytes warmed per Lambda invocation.
-let cachedLogoBytes: Uint8Array | null = null;
 let cachedWatermarkBytes: Uint8Array | null = null;
 
-async function loadAssetBytes(): Promise<{
-  logo: Uint8Array;
-  watermark: Uint8Array;
-}> {
-  if (!cachedLogoBytes || !cachedWatermarkBytes) {
-    const root = process.cwd();
-    const [logo, watermark] = await Promise.all([
-      fs.readFile(path.join(root, "public", "images", "logo.png")),
-      fs.readFile(path.join(root, "public", "images", "watermark.png")),
-    ]);
-    cachedLogoBytes = new Uint8Array(logo);
+async function loadWatermarkBytes(): Promise<Uint8Array> {
+  if (!cachedWatermarkBytes) {
+    const watermark = await fs.readFile(
+      path.join(process.cwd(), "public", "images", "watermark.png"),
+    );
     cachedWatermarkBytes = new Uint8Array(watermark);
   }
-  return { logo: cachedLogoBytes, watermark: cachedWatermarkBytes };
+  return cachedWatermarkBytes;
 }
 
 /**
@@ -67,14 +58,11 @@ function ensureMultiplyState(page: PDFPage): string {
 export async function stampPdf(
   pdfBytes: ArrayBuffer | Uint8Array,
 ): Promise<Uint8Array> {
-  const { logo, watermark } = await loadAssetBytes();
+  const watermark = await loadWatermarkBytes();
   const doc = await PDFDocument.load(pdfBytes, { updateMetadata: false });
 
-  // Embed images once — pdf-lib references the same XObject from each page.
-  const [logoImg, watermarkImg] = await Promise.all([
-    doc.embedPng(logo),
-    doc.embedPng(watermark),
-  ]);
+  // Embed once — pdf-lib references the same XObject from each page.
+  const watermarkImg = await doc.embedPng(watermark);
 
   for (const page of doc.getPages()) {
     const { width: pw, height: ph } = page.getSize();
@@ -98,17 +86,6 @@ export async function stampPdf(
         graphicsState: gsKey,
       }),
     );
-
-    // ----- Top-right crisp logo, normal blend ON TOP -----
-    const lgW = pw * CORNER_LOGO_WIDTH_RATIO;
-    const lgH = lgW * (logoImg.height / logoImg.width);
-    const margin = pw * CORNER_MARGIN_RATIO;
-    page.drawImage(logoImg, {
-      x: pw - lgW - margin,
-      y: ph - lgH - margin,
-      width: lgW,
-      height: lgH,
-    });
   }
 
   return doc.save({ useObjectStreams: true });
