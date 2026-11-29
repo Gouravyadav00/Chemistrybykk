@@ -36,6 +36,17 @@ export const VIDEOS: SiteVideo[] = [
     chapterSlug: "chemical-reactions-and-equations",
   },
   {
+    id: "XZo6UrpK9Kg",
+    kind: "lecture",
+    title:
+      "Metals and Non-Metals Class 10 | Occurrence & Extraction of Metals | Rapid Revision | Boards 2027",
+    description:
+      "Metals and Non-Metals Class 10 (Science Chapter 3) rapid revision — occurrence of metals, minerals vs ores, concentration of ores, extraction of metals by reactivity (roasting, calcination, reduction, electrolytic reduction) and refining, for CBSE Boards 2027.",
+    uploadDate: "2026-11-28",
+    classId: "10",
+    chapterSlug: "metals-and-non-metals",
+  },
+  {
     id: "nMb3Kqii5ds",
     kind: "lecture",
     title:
